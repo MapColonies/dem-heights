@@ -18,3 +18,7 @@ export const isSame = (src1: any, src2: any): boolean => {
 export const syncRetryDelay = (consecutiveFailures: number, maxDelay: number): number => {
   return Math.min(FIRST_SYNC_RETRY_DELAY_MS * SYNC_RETRY_BACKOFF_FACTOR ** (consecutiveFailures - 1), maxDelay);
 };
+
+export const clampDelay = (delay: number, min: number, max: number): number => {
+  return Math.max(Math.min(delay, min), max);
+};
