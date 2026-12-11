@@ -20,5 +20,5 @@ export const syncRetryDelay = (consecutiveFailures: number, maxDelay: number): n
 };
 
 export const clampDelay = (delay: number, min: number, max: number): number => {
-  return Math.max(Math.min(delay, min), max);
+  return Math.min(Math.max(delay, min), max);
 };
