@@ -9,27 +9,14 @@ import { Logger } from '@map-colonies/js-logger';
 import config from 'config';
 import { getApp } from './app';
 import { DEFAULT_SERVER_PORT, SERVICES } from './common/constants';
-import { CATALOG_SYNC_MANAGER } from './containerConfig';
-import { CatalogSyncManager } from './heights/models/catalogSyncManager';
+import { getTerminusOptions } from './terminusOptions';
 
 const port: number = config.get<number>('server.port') || DEFAULT_SERVER_PORT;
 
 getApp()
   .then((app) => {
-    const stubHealthcheck = async (): Promise<void> => Promise.resolve();
     const logger = container.resolve<Logger>(SERVICES.LOGGER);
-    const catalogSyncManager = container.resolve<CatalogSyncManager>(CATALOG_SYNC_MANAGER);
-    const readinessCheck = async (): Promise<void> => {
-      if (!catalogSyncManager.isReady()) {
-        throw new Error('catalog not loaded');
-      }
-      return Promise.resolve();
-    };
-    // eslint-disable-next-line @typescript-eslint/naming-convention
-    const server = createTerminus(createServer(app as Express.Application), {
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      healthChecks: { '/liveness': stubHealthcheck, '/readiness': readinessCheck, onSignal: container.resolve('onSignal') },
-    });
+    const server = createTerminus(createServer(app as Express.Application), getTerminusOptions(container));
 
     server.listen(port, () => {
       logger.info(`app started on port ${port}`);
