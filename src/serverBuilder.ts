@@ -1,6 +1,7 @@
 import bodyParser from 'body-parser';
 import compression from 'compression';
 import express, { Router } from 'express';
+import httpStatusCodes from 'http-status-codes';
 import { middleware as OpenApiMiddleware } from 'express-openapi-validator';
 import { Registry } from 'prom-client';
 import { inject, injectable } from 'tsyringe';
@@ -28,6 +29,10 @@ export class ServerBuilder {
   }
 
   public build(): express.Application {
+    // terminus answers only the exact URL '/liveness'; a query string (e.g. ?token=) falls through to here
+    this.serverInstance.get('/liveness', (req, res) => {
+      res.sendStatus(httpStatusCodes.OK);
+    });
     this.registerPreRoutesMiddleware();
     this.buildRoutes();
     this.registerPostRoutesMiddleware();
