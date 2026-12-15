@@ -1,6 +1,7 @@
 import bodyParser from 'body-parser';
 import compression from 'compression';
 import express, { Router } from 'express';
+import httpStatusCodes from 'http-status-codes';
 import { middleware as OpenApiMiddleware } from 'express-openapi-validator';
 import { Registry } from 'prom-client';
 import { inject, injectable } from 'tsyringe';
@@ -12,6 +13,8 @@ import { IConfig } from './common/interfaces';
 import { CommonErrors } from './common/commonErrors';
 import { SERVICES } from './common/constants';
 import { HEIGHTS_ROUTER_SYMBOL } from './heights/routes/heightsRouter';
+import { CATALOG_SYNC_MANAGER } from './containerConfig';
+import { CatalogSyncManager } from './heights/models/catalogSyncManager';
 
 @injectable()
 export class ServerBuilder {
@@ -22,12 +25,17 @@ export class ServerBuilder {
     @inject(SERVICES.LOGGER) private readonly logger: Logger,
     @inject(HEIGHTS_ROUTER_SYMBOL) private readonly heightsRouter: Router,
     @inject(CommonErrors) private readonly commonErrors: CommonErrors,
+    @inject(CATALOG_SYNC_MANAGER) private readonly catalogSyncManager: CatalogSyncManager,
     @inject(SERVICES.METRICS_REGISTRY) private readonly registry?: Registry
   ) {
     this.serverInstance = express();
   }
 
   public build(): express.Application {
+    // terminus answers only the exact URL '/readiness'; a query string (e.g. ?token=) falls through to here
+    this.serverInstance.get('/readiness', (req, res) => {
+      res.sendStatus(this.catalogSyncManager.isReady() ? httpStatusCodes.OK : httpStatusCodes.SERVICE_UNAVAILABLE);
+    });
     this.registerPreRoutesMiddleware();
     this.buildRoutes();
     this.registerPostRoutesMiddleware();
