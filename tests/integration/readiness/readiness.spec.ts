@@ -22,13 +22,16 @@ describe('readiness', function () {
     })) as Application;
   });
 
-  it.each(['/readiness', '/readiness?token=some-token', '/readiness/'])('should return 200 for GET %s when the catalog is loaded', async function (path) {
-    catalogReady = true;
+  it.each(['/readiness', '/readiness?token=some-token', '/readiness/'])(
+    'should return 200 for GET %s when the catalog is loaded',
+    async function (path) {
+      catalogReady = true;
 
-    const response = await supertest.agent(app).get(path);
+      const response = await supertest.agent(app).get(path);
 
-    expect(response.status).toBe(httpStatusCodes.OK);
-  });
+      expect(response.status).toBe(httpStatusCodes.OK);
+    }
+  );
 
   it('should return 503 for GET /readiness?token=some-token when the catalog is not loaded', async function () {
     catalogReady = false;
