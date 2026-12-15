@@ -22,19 +22,13 @@
     "start:watch": "nodemon --exec ts-node -- ./src/index.ts",
     "assets:copy": "copyfiles -f ./config/* ./dist/config && copyfiles -f ./openapi3.yaml ./dist/ && copyfiles ./package.json dist",
     "clean": "rimraf dist",
-    "install": "npx husky install"
+    "prepare": "node .husky/install.mjs"
   },
   "directories": {
     "test": "tests"
   },
   "author": "MapColonies",
   "license": "ISC",
-  "husky": {
-    "hooks": {
-      "pre-commit": "pretty-quick --staged",
-      "commit-msg": "commitlint -E HUSKY_GIT_PARAMS"
-    }
-  },
   "dependencies": {
     "@godaddy/terminus": "^4.11.1",
     "@map-colonies/csw-client": "^1.2.0",
@@ -91,7 +85,7 @@
     "commitlint": "^17.0.1",
     "copyfiles": "^2.4.1",
     "eslint": "^8.22.0",
-    "husky": "^8.0.1",
+    "husky": "^9.1.7",
     "jest": "^28.1.0",
     "jest-create-mock-instance": "^2.0.0",
     "jest-html-reporters": "^3.0.8",
