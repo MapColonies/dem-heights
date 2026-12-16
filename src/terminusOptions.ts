@@ -1,5 +1,6 @@
 import { TerminusOptions } from '@godaddy/terminus';
 import { DependencyContainer } from 'tsyringe';
+import { LIVENESS_PATH, READINESS_PATH } from './common/constants';
 import { CATALOG_SYNC_MANAGER } from './containerConfig';
 import { CatalogSyncManager } from './heights/models/catalogSyncManager';
 
@@ -14,8 +15,7 @@ export const getTerminusOptions = (container: DependencyContainer): TerminusOpti
   };
 
   return {
-    // eslint-disable-next-line @typescript-eslint/naming-convention
-    healthChecks: { '/liveness': stubHealthcheck, '/readiness': readinessCheck },
+    healthChecks: { [LIVENESS_PATH]: stubHealthcheck, [READINESS_PATH]: readinessCheck },
     onSignal: container.resolve('onSignal'),
   };
 };

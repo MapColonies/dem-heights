@@ -30,6 +30,7 @@ describe('readiness', function () {
       const response = await supertest.agent(app).get(path);
 
       expect(response.status).toBe(httpStatusCodes.OK);
+      expect(response.body).toEqual({ status: 'ok' });
     }
   );
 
@@ -39,5 +40,6 @@ describe('readiness', function () {
     const response = await supertest.agent(app).get('/readiness?token=some-token');
 
     expect(response.status).toBe(httpStatusCodes.SERVICE_UNAVAILABLE);
+    expect(response.body).toEqual({ status: 'error' });
   });
 });

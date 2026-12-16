@@ -11,7 +11,7 @@ import { OpenapiViewerRouter, OpenapiRouterConfig } from '@map-colonies/openapi-
 import { getTraceContexHeaderMiddleware, collectMetricsExpressMiddleware } from '@map-colonies/telemetry';
 import { IConfig } from './common/interfaces';
 import { CommonErrors } from './common/commonErrors';
-import { SERVICES } from './common/constants';
+import { READINESS_PATH, SERVICES } from './common/constants';
 import { HEIGHTS_ROUTER_SYMBOL } from './heights/routes/heightsRouter';
 import { CATALOG_SYNC_MANAGER } from './containerConfig';
 import { CatalogSyncManager } from './heights/models/catalogSyncManager';
@@ -32,9 +32,13 @@ export class ServerBuilder {
   }
 
   public build(): express.Application {
-    // terminus answers only the exact URL '/readiness'; a query string (e.g. ?token=) falls through to here
-    this.serverInstance.get('/readiness', (req, res) => {
-      res.sendStatus(this.catalogSyncManager.isReady() ? httpStatusCodes.OK : httpStatusCodes.SERVICE_UNAVAILABLE);
+    // terminus matches only the exact URL, so a query string or trailing slash lands here
+    this.serverInstance.get(READINESS_PATH, (req, res) => {
+      if (this.catalogSyncManager.isReady()) {
+        res.status(httpStatusCodes.OK).json({ status: 'ok' });
+      } else {
+        res.status(httpStatusCodes.SERVICE_UNAVAILABLE).json({ status: 'error' });
+      }
     });
     this.registerPreRoutesMiddleware();
     this.buildRoutes();
