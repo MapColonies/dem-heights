@@ -11,7 +11,7 @@ import { OpenapiViewerRouter, OpenapiRouterConfig } from '@map-colonies/openapi-
 import { getTraceContexHeaderMiddleware, collectMetricsExpressMiddleware } from '@map-colonies/telemetry';
 import { IConfig } from './common/interfaces';
 import { CommonErrors } from './common/commonErrors';
-import { SERVICES } from './common/constants';
+import { LIVENESS_PATH, SERVICES } from './common/constants';
 import { HEIGHTS_ROUTER_SYMBOL } from './heights/routes/heightsRouter';
 
 @injectable()
@@ -29,9 +29,9 @@ export class ServerBuilder {
   }
 
   public build(): express.Application {
-    // terminus answers only the exact URL '/liveness'; a query string (e.g. ?token=) falls through to here
-    this.serverInstance.get('/liveness', (req, res) => {
-      res.sendStatus(httpStatusCodes.OK);
+    // terminus matches only the exact URL, so a query string or trailing slash lands here
+    this.serverInstance.get(LIVENESS_PATH, (req, res) => {
+      res.status(httpStatusCodes.OK).json({ status: 'ok' });
     });
     this.registerPreRoutesMiddleware();
     this.buildRoutes();
