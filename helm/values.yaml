@@ -69,6 +69,15 @@ resources:
       cpu: 250m
       memory: 500Mi
 
+mclabels:
+  # environment comes from global.mclabels.environment unless set here
+  component: backend
+  partOf: serving
+  criticality: customer
+  owner: dem
+  gisDomain: dem
+  logScraping: false
+
 nginx:
   enabled: true
   fullnameOverride: "dem-serving-heights-nginx"
