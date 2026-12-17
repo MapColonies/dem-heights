@@ -202,6 +202,34 @@ describe('CatalogSyncManager', () => {
     expect(setTimeoutSpy).toHaveBeenLastCalledWith(expect.any(Function), syncRetryDelay(1, interval));
   });
 
+  it('returns to the configured interval once the missing providers open', async () => {
+    // run the retry immediately so the test doesn't wait for the real backoff
+    const setTimeoutSpy = jest.spyOn(global, 'setTimeout').mockImplementationOnce((callback: () => void) => {
+      callback();
+      return undefined as unknown as NodeJS.Timeout;
+    });
+    jest.spyOn(CswClientWrapper.prototype, 'getRecords').mockResolvedValue(RECORDS);
+    const interval = config.get<number>('synchRecordsInterval');
+    let providersMissing = true;
+    const openMissingProviders = jest.fn().mockImplementation(async () => {
+      providersMissing = false;
+      await Promise.resolve();
+    });
+    const cacheManager = {
+      initProviders: jest.fn().mockResolvedValue(undefined),
+      openMissingProviders,
+      hasMissingProviders: () => providersMissing,
+    } as unknown as DEMTerrainCacheManager;
+
+    manager = new CatalogSyncManager(config, jsLogger({ enabled: false }));
+    manager.start(new CatalogRecords(), cacheManager);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(setTimeoutSpy).toHaveBeenNthCalledWith(1, expect.any(Function), syncRetryDelay(1, interval));
+    expect(openMissingProviders).toHaveBeenCalledTimes(1);
+    expect(setTimeoutSpy).toHaveBeenLastCalledWith(expect.any(Function), interval);
+  });
+
   describe('isReady', () => {
     it('is false before the first sync', () => {
       jest.spyOn(CswClientWrapper.prototype, 'getRecords').mockReturnValue(new Promise(() => undefined));

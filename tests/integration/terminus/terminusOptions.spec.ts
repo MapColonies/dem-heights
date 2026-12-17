@@ -7,6 +7,7 @@ import { getTerminusOptions } from '../../../src/terminusOptions';
 
 describe('terminus options', function () {
   const stopCatalogSync = jest.fn();
+  const isReady = jest.fn<boolean, []>();
   let container: DependencyContainer;
 
   beforeAll(async function () {
@@ -15,7 +16,7 @@ describe('terminus options', function () {
         { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
         {
           token: CATALOG_SYNC_MANAGER,
-          provider: { useValue: { start: (): void => undefined, stop: stopCatalogSync, isReady: (): boolean => true } },
+          provider: { useValue: { start: (): void => undefined, stop: stopCatalogSync, isReady } },
         },
       ],
     });
@@ -25,6 +26,20 @@ describe('terminus options', function () {
     const options = getTerminusOptions(container);
 
     expect(Object.keys(options.healthChecks ?? {})).toEqual(['/liveness', '/readiness']);
+  });
+
+  it('should reject the readiness check while the catalog is not loaded', async function () {
+    isReady.mockReturnValue(false);
+    const readinessCheck = getTerminusOptions(container).healthChecks?.['/readiness'] as () => Promise<void>;
+
+    await expect(readinessCheck()).rejects.toThrow('catalog not loaded');
+  });
+
+  it('should resolve the readiness check once the catalog is loaded', async function () {
+    isReady.mockReturnValue(true);
+    const readinessCheck = getTerminusOptions(container).healthChecks?.['/readiness'] as () => Promise<void>;
+
+    await expect(readinessCheck()).resolves.toBeUndefined();
   });
 
   it('should stop the catalog sync and tracing when terminus calls onSignal', async function () {
