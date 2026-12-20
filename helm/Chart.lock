@@ -2,5 +2,8 @@ dependencies:
 - name: nginx
   repository: oci://acrarolibotnonprod.azurecr.io/helm/common
   version: 2.5.0
-digest: sha256:fb8235ecce868c7c2718a1620f7c4b16f498c29aa014a8c79cc2a3bde64b3172
-generated: "2026-09-17T17:12:15.474249986+03:00"
+- name: mclabels
+  repository: oci://acrarolibotnonprod.azurecr.io/helm/infra
+  version: 1.0.1
+digest: sha256:76e63b4b73f81c1f5b4457132748785324dde55f58d9447b88636eb6034a33f8
+generated: "2026-12-16T16:44:49.573450508+02:00"
