@@ -32,7 +32,6 @@ spec:
         release: {{ $releaseName }}
         run: {{ $releaseName }}-{{ $chartName }}
         {{- include "heights.selectorLabels" . | nindent 8 }}
-        {{- include "mclabels.labels" . | nindent 8 }}
       {{- if .Values.resetOnConfigChange }}
       annotations:
         checksum/configmap: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
@@ -78,6 +77,11 @@ spec:
               containerPort: {{ .Values.env.targetPort }}
               protocol: {{ .Values.env.protocol }}
           readinessProbe:
+            initialDelaySeconds: {{ .Values.initialDelaySeconds }}
+            httpGet:
+              path: /readiness
+              port: {{ .Values.env.targetPort }}
+          livenessProbe:
             initialDelaySeconds: {{ .Values.initialDelaySeconds }}
             httpGet:
               path: /liveness

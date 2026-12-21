@@ -61,11 +61,9 @@ export const registerExternalValues = async (options?: RegisterOptions): Promise
     {
       token: 'onSignal',
       provider: {
-        useValue: {
-          useValue: async (): Promise<void> => {
-            container.resolve<CatalogSyncManager>(CATALOG_SYNC_MANAGER).stop();
-            await Promise.all([tracing.stop()]);
-          },
+        useValue: async (): Promise<void> => {
+          container.resolve<CatalogSyncManager>(CATALOG_SYNC_MANAGER).stop();
+          await Promise.all([tracing.stop()]);
         },
       },
     },
