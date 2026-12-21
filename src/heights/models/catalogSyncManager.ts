@@ -65,18 +65,24 @@ export class CatalogSyncManager {
 
     try {
       const records = await this.fetchCatalogRecords();
+      let providersIncomplete = false;
       if (catalogRecords && cacheManager) {
-        if (!isSame(sortById(records), sortById(Object.values(catalogRecords.getValue())))) {
+        const catalogChanged = !isSame(sortById(records), sortById(Object.values(catalogRecords.getValue())));
+        if (catalogChanged) {
           // Rebuild providers before publishing the new catalog. Otherwise, during initProviders'
           // await window a reader sees the new catalog paired with stale providers, and a removed
           // record resolves to an undefined catalog entry (throws on .footprint access).
           await cacheManager.initProviders(records);
           catalogRecords.setValue(Object.fromEntries(records.map((record) => [record.id as string, record])));
           this.logger.info({ msg: `CatalogRecords UPDATED - ${records.length} records fetched`, location: '[CatalogSyncManager]' });
+        } else if (cacheManager.hasMissingProviders(records)) {
+          await cacheManager.openMissingProviders(records);
         }
+        providersIncomplete = cacheManager.hasMissingProviders(records);
         this.catalogLoaded = true;
       }
-      this.consecutiveFailures = 0;
+      // Missing providers retry on the failure backoff, not the full interval.
+      this.consecutiveFailures = providersIncomplete ? this.consecutiveFailures + 1 : 0;
     } catch (err) {
       this.consecutiveFailures++;
       this.logger.error({ msg: 'FETCH CatalogRecords ERROR', err, location: '[CatalogSyncManager]' });
