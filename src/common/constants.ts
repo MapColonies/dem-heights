@@ -2,6 +2,7 @@ import { readPackageJsonSync } from '@map-colonies/read-pkg';
 
 export const SERVICE_NAME = readPackageJsonSync().name ?? 'unknown_service';
 export const DEFAULT_SERVER_PORT = 8000;
+export const GEOTIFF_PROTOCOL = 'GEOTIFF';
 export const LIVENESS_PATH = '/liveness';
 
 export const IGNORED_OUTGOING_TRACE_ROUTES = [/^.*\/v1\/metrics.*$/];
