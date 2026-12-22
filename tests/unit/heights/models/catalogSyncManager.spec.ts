@@ -153,4 +153,61 @@ describe('CatalogSyncManager', () => {
     expect(initProviders).toHaveBeenCalledWith(RECORDS);
     expect(Object.keys(catalogRecords.getValue())).toEqual(['r1']);
   });
+
+  describe('isReady', () => {
+    it('is false before the first sync', () => {
+      jest.spyOn(CswClientWrapper.prototype, 'getRecords').mockReturnValue(new Promise(() => undefined));
+      manager = new CatalogSyncManager(config, jsLogger({ enabled: false }));
+      expect(manager.isReady()).toBe(false);
+      manager.start(new CatalogRecords(), makeCacheManager().cacheManager);
+      expect(manager.isReady()).toBe(false);
+    });
+
+    it('is false while the catalog fetch keeps failing', async () => {
+      jest.spyOn(CswClientWrapper.prototype, 'getRecords').mockRejectedValue(new Error('csw down'));
+
+      manager = new CatalogSyncManager(config, jsLogger({ enabled: false }));
+      manager.start(new CatalogRecords(), makeCacheManager().cacheManager);
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(manager.isReady()).toBe(false);
+    });
+
+    it('is true after a successful fetch even when no provider opened', async () => {
+      jest.spyOn(CswClientWrapper.prototype, 'getRecords').mockResolvedValue(RECORDS);
+
+      manager = new CatalogSyncManager(config, jsLogger({ enabled: false }));
+      manager.start(new CatalogRecords(), makeCacheManager().cacheManager);
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(manager.isReady()).toBe(true);
+    });
+
+    it('is true after a successful fetch of an empty catalog', async () => {
+      jest.spyOn(CswClientWrapper.prototype, 'getRecords').mockResolvedValue([]);
+
+      manager = new CatalogSyncManager(config, jsLogger({ enabled: false }));
+      manager.start(new CatalogRecords(), makeCacheManager().cacheManager);
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(manager.isReady()).toBe(true);
+    });
+
+    it('stays true when a later fetch fails', async () => {
+      // run the retry immediately so the second fetch happens within the test
+      jest.spyOn(global, 'setTimeout').mockImplementationOnce((callback: () => void) => {
+        callback();
+        return undefined as unknown as NodeJS.Timeout;
+      });
+      const getRecords = jest.spyOn(CswClientWrapper.prototype, 'getRecords');
+      getRecords.mockResolvedValueOnce(RECORDS).mockRejectedValue(new Error('csw down'));
+
+      manager = new CatalogSyncManager(config, jsLogger({ enabled: false }));
+      manager.start(new CatalogRecords(), makeCacheManager().cacheManager);
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(getRecords).toHaveBeenCalledTimes(2);
+      expect(manager.isReady()).toBe(true);
+    });
+  });
 });

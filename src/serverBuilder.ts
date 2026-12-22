@@ -11,8 +11,10 @@ import { OpenapiViewerRouter, OpenapiRouterConfig } from '@map-colonies/openapi-
 import { getTraceContexHeaderMiddleware, collectMetricsExpressMiddleware } from '@map-colonies/telemetry';
 import { IConfig } from './common/interfaces';
 import { CommonErrors } from './common/commonErrors';
-import { LIVENESS_PATH, SERVICES } from './common/constants';
+import { LIVENESS_PATH, READINESS_PATH, SERVICES } from './common/constants';
 import { HEIGHTS_ROUTER_SYMBOL } from './heights/routes/heightsRouter';
+import { CATALOG_SYNC_MANAGER } from './containerConfig';
+import { CatalogSyncManager } from './heights/models/catalogSyncManager';
 
 @injectable()
 export class ServerBuilder {
@@ -23,6 +25,7 @@ export class ServerBuilder {
     @inject(SERVICES.LOGGER) private readonly logger: Logger,
     @inject(HEIGHTS_ROUTER_SYMBOL) private readonly heightsRouter: Router,
     @inject(CommonErrors) private readonly commonErrors: CommonErrors,
+    @inject(CATALOG_SYNC_MANAGER) private readonly catalogSyncManager: CatalogSyncManager,
     @inject(SERVICES.METRICS_REGISTRY) private readonly registry?: Registry
   ) {
     this.serverInstance = express();
@@ -32,6 +35,13 @@ export class ServerBuilder {
     // terminus matches only the exact URL, so a query string or trailing slash lands here
     this.serverInstance.get(LIVENESS_PATH, (req, res) => {
       res.status(httpStatusCodes.OK).json({ status: 'ok' });
+    });
+    this.serverInstance.get(READINESS_PATH, (req, res) => {
+      if (this.catalogSyncManager.isReady()) {
+        res.status(httpStatusCodes.OK).json({ status: 'ok' });
+      } else {
+        res.status(httpStatusCodes.SERVICE_UNAVAILABLE).json({ status: 'error' });
+      }
     });
     this.registerPreRoutesMiddleware();
     this.buildRoutes();
