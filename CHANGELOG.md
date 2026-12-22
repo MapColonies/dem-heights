@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.1.2](https://github.com/MapColonies/dem-heights/compare/v3.1.1...v3.1.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* add mclabels to the pod template ([#85](https://github.com/MapColonies/dem-heights/issues/85)) ([f7e73f2](https://github.com/MapColonies/dem-heights/commit/f7e73f2a217c72594e2a0dcfe089f80bbe6e68d9))
+* answer /liveness when the URL has a query string ([#83](https://github.com/MapColonies/dem-heights/issues/83)) ([a7f6848](https://github.com/MapColonies/dem-heights/commit/a7f684842e578d818776adc170db192ad3c91624))
+
+
+### Build System
+
+* bump release-please-action to v5 ([#70](https://github.com/MapColonies/dem-heights/issues/70)) ([0bcbb15](https://github.com/MapColonies/dem-heights/commit/0bcbb1554597104c9f7b473ac720a4ec7165e397))
+* upgrade husky to 9 and restore the git hooks ([#84](https://github.com/MapColonies/dem-heights/issues/84)) ([972fd2a](https://github.com/MapColonies/dem-heights/commit/972fd2abea905511308bea5098f39c27f0675497))
+
 ## [3.1.1](https://github.com/MapColonies/dem-heights/compare/v3.1.0...v3.1.1) (2026-10-27)
 
 
